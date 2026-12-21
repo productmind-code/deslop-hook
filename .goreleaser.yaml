@@ -64,15 +64,17 @@ homebrew_casks:
     # signed by the Go linker, so the first run would trip Gatekeeper.
     # Remove this once releases are signed and notarized.
     #
-    # Check for xattr by file, not by running it: in a cask, system_command
-    # must succeed, so probing a missing /usr/bin/xattr (Linux) aborts the
-    # install. Kernel#system never raises, so a file without the attribute
-    # (brew install --no-quarantine) cannot fail it either.
+    # Homebrew's declarative steps (postflight_steps), not a Ruby postflight
+    # block, which Homebrew and GoReleaser deprecated. on_macos keeps the step
+    # off Linux, which has no /usr/bin/xattr: a failing run aborts the
+    # install. must_succeed: false keeps a download without the attribute
+    # (brew install --no-quarantine) from failing it. {{ .StagedPath }} is
+    # GoReleaser's spelling of Homebrew's install-time {{staged_path}} token.
     hooks:
       post:
-        install: |
-          if File.exist?("/usr/bin/xattr")
-            system "/usr/bin/xattr", "-dr", "com.apple.quarantine", "#{staged_path}/deslop-hook"
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/deslop-hook"], must_succeed: false
           end
 
 release:
