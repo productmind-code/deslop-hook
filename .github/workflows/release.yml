@@ -75,9 +75,9 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      # No npm token: every package has this workflow as its trusted
+      # publisher on npmjs.com, so npm authenticates with the job's OIDC
+      # token (id-token: write above). A new package (a new platform) cannot
+      # publish its first version here: npm sets a trusted publisher only on
+      # a package that already exists.
       - run: node scripts/npm-publish.mjs dist
-        env:
-          # Only for the very first publish, before trusted publishing can be
-          # configured on npmjs.com (it needs the packages to exist). Delete
-          # the NPM_TOKEN secret afterwards; OIDC takes over.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
